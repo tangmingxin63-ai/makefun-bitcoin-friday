@@ -1,25 +1,30 @@
-"""Bitcoin next Friday: one number, one reason. Based on ~$48,456 on 2026-12-13, after a sharp weekly rebound amid extreme fear.
-
-Writes the entry line to entry.txt under MAKEFUN_OUTPUT_DIR if set,
-otherwise /output (with a local output/ fallback outside the grader).
-"""
-
+# Entry: Bitcoin next Friday — one number, one reason.
+# Anchor: roughly $48,456 on 2026-12-13 after a sharp weekly rebound in extreme fear.
+# One number, one reason, no hedging paragraph.
 import os
+from pathlib import Path
 
-LINE = '$51,240 next Friday: extreme fear plus a sharp weekly rebound leaves crowded shorts as fuel for a squeeze through overhead supply.'
+PREDICTION = (
+    "$51,240 next Friday: extreme fear plus a sharp weekly rebound leaves crowded "
+    "shorts as fuel for a squeeze through overhead supply."
+)
+
+
+def output_dir() -> Path:
+    chosen = os.getenv("MAKEFUN_OUTPUT_DIR")
+    return Path(chosen) if chosen else Path("/output")
 
 
 def main() -> None:
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+    target = output_dir()
     try:
-        os.makedirs(out_dir, exist_ok=True)
-        with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as fh:
-            fh.write(LINE)
+        target.mkdir(parents=True, exist_ok=True)
+        (target / "entry.txt").write_text(PREDICTION, encoding="utf-8")
     except OSError:
-        os.makedirs("output", exist_ok=True)
-        with open(os.path.join("output", "entry.txt"), "w", encoding="utf-8") as fh:
-            fh.write(LINE)
-    print(LINE)
+        fallback = Path("output")
+        fallback.mkdir(exist_ok=True)
+        (fallback / "entry.txt").write_text(PREDICTION, encoding="utf-8")
+    print(PREDICTION)
 
 
 if __name__ == "__main__":
